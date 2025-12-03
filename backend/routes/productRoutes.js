@@ -1,5 +1,5 @@
 import express from "express";
-import upload from "../middleware/upload.js";
+import upload, { handleMulterError } from "../middleware/upload.js";
 import {
   getAllProducts,
   getProductById,
@@ -13,11 +13,9 @@ const router = express.Router();
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 
-// Add upload middleware to POST route
-router.post("/", upload.single("image"), createProduct);
+router.post("/", upload.single("image"), handleMulterError, createProduct);
 
-// Add upload middleware to PUT route (optional)
-router.put("/:id", upload.single("image"), updateProduct);
+router.put("/:id", upload.single("image"), handleMulterError, updateProduct);
 
 router.delete("/:id", deleteProduct);
 

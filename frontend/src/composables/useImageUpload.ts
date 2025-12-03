@@ -9,19 +9,44 @@ export function useImageUpload() {
   const imagePreview: Ref<string | null> = ref(null);
   const imageInput: Ref<HTMLInputElement | null> = ref(null);
 
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
+  };
+
   const validateImage = (file: File): boolean => {
+    // Check file type
     if (
       !(IMAGE_VALIDATION.ALLOWED_TYPES as readonly string[]).includes(file.type)
     ) {
+      const fileExtension =
+        file.name.split(".").pop()?.toUpperCase() || "Unknown";
       showError(
         "Invalid File Type",
-        "Please select a valid image file (JPEG, PNG, GIF, WEBP)"
+        `File type "${fileExtension}" is not supported.\n\n` +
+          `Allowed types: JPEG, JPG, PNG, GIF, WEBP\n` +
+          `Your file type: ${file.type || "Unknown"}`
       );
       return false;
     }
 
+    // Check file size
     if (file.size > IMAGE_VALIDATION.MAX_SIZE) {
-      showError("File Too Large", "Image size must be less than 5MB");
+      const fileSize = formatFileSize(file.size);
+      const maxSize = formatFileSize(IMAGE_VALIDATION.MAX_SIZE);
+      const difference = formatFileSize(file.size - IMAGE_VALIDATION.MAX_SIZE);
+
+      showError(
+        "File Too Large",
+        `Your image is too large!\n\n` +
+          `📁 Your file size: ${fileSize}\n` +
+          `✅ Maximum allowed: ${maxSize}\n` +
+          `❌ Over limit by: ${difference}\n\n` +
+          `Please compress your image or choose a smaller file.`
+      );
       return false;
     }
 
@@ -42,9 +67,16 @@ export function useImageUpload() {
     const target = event.target as HTMLInputElement;
     const file = target.files?.[0];
 
-    if (file && validateImage(file)) {
-      imageFile.value = file;
-      createPreview(file);
+    if (file) {
+      if (validateImage(file)) {
+        imageFile.value = file;
+        createPreview(file);
+      } else {
+        // Clear input if validation fails
+        if (imageInput.value) {
+          imageInput.value.value = "";
+        }
+      }
     }
   };
 
@@ -52,16 +84,27 @@ export function useImageUpload() {
     event.preventDefault();
     const file = event.dataTransfer?.files[0];
 
-    if (file && file.type.startsWith("image/")) {
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(file);
+    if (!file) {
+      return;
+    }
 
-      if (imageInput.value) {
-        imageInput.value.files = dataTransfer.files;
-        handleImageChange({ target: imageInput.value } as any);
-      }
-    } else if (file) {
-      showError("Invalid File", "Please drop an image file");
+    if (!file.type.startsWith("image/")) {
+      showError(
+        "Invalid File",
+        `The dropped file is not an image.\n\n` +
+          `File type: ${file.type || "Unknown"}\n` +
+          `Please drop an image file (JPEG, PNG, GIF, WEBP)`
+      );
+      return;
+    }
+
+    // Simulate file input change
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+
+    if (imageInput.value) {
+      imageInput.value.files = dataTransfer.files;
+      handleImageChange({ target: imageInput.value } as any);
     }
   };
 

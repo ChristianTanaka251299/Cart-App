@@ -1,3 +1,4 @@
+// src/composables/useProductForm.ts
 import { ref, type Ref } from "vue";
 import { useRouter } from "vue-router";
 import { useForm, useField } from "vee-validate";
@@ -52,6 +53,109 @@ export function useProductForm() {
     return formData;
   };
 
+  const parseErrorMessage = (
+    error: any
+  ): { title: string; message: string } => {
+    console.error("Error details:", error);
+
+    // Backend structured errors
+    if (error.response?.data?.details) {
+      const details = error.response.data.details;
+
+      // File size error
+      if (details.maxSize) {
+        return {
+          title: "Image Too Large",
+          message:
+            `Your image is too large!\n\n` +
+            `📁 Your file size: ${details.yourFileSize}\n` +
+            `✅ Maximum allowed: ${details.maxSize}\n\n` +
+            `Please compress your image or choose a smaller file.`,
+        };
+      }
+
+      // File type error
+      if (details.allowedTypes) {
+        return {
+          title: "Invalid File Type",
+          message:
+            `${details.error}\n\n` + `Allowed types: ${details.allowedTypes}`,
+        };
+      }
+
+      // Validation errors (array)
+      if (details.errors && Array.isArray(details.errors)) {
+        return {
+          title: "Validation Error",
+          message: details.errors.join("\n"),
+        };
+      }
+
+      // Missing fields
+      if (details.missing && Array.isArray(details.missing)) {
+        return {
+          title: "Missing Information",
+          message: details.missing.join("\n"),
+        };
+      }
+
+      // Generic error with details
+      if (details.error) {
+        return {
+          title: error.response.data.message || "Error",
+          message: details.error,
+        };
+      }
+    }
+
+    // Check for timeout
+    if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
+      return {
+        title: "Connection Timeout",
+        message:
+          "The request took too long to complete.\n\n" +
+          "This might be due to a large file or slow connection.\n\n" +
+          "Please try again.",
+      };
+    }
+
+    // Network errors
+    if (error.code === "ERR_NETWORK" || !error.response) {
+      return {
+        title: "Network Error",
+        message:
+          "Unable to connect to the server.\n\n" +
+          "Please check your internet connection and try again.",
+      };
+    }
+
+    // Server errors (500+)
+    if (error.response?.status >= 500) {
+      return {
+        title: "Server Error",
+        message:
+          "Something went wrong on the server.\n\n" +
+          "Please try again later or contact support.",
+      };
+    }
+
+    // 400 Bad Request with message
+    if (error.response?.status === 400 && error.response?.data?.message) {
+      return {
+        title: "Invalid Request",
+        message: error.response.data.message,
+      };
+    }
+
+    // Default error
+    return {
+      title: "Creation Failed",
+      message:
+        error.response?.data?.message ||
+        "Failed to create product. Please try again.",
+    };
+  };
+
   const submitProduct = async (
     values: ProductFormData,
     imageFile: File | null,
@@ -72,12 +176,10 @@ export function useProductForm() {
       onSuccess();
       router.push("/");
     } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.message ||
-        "Failed to create product. Please try again.";
-
-      showError("Creation Failed", errorMessage);
       console.error("Error creating product:", err);
+
+      const { title, message } = parseErrorMessage(err);
+      showError(title, message);
     } finally {
       loading.value = false;
     }
