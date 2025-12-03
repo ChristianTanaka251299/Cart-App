@@ -1,10 +1,12 @@
-const Cart = require("../models/Cart");
-const Product = require("../models/Product");
-const { v4: uuidv4 } = require("uuid");
+// controllers/cartController.js
+
+import { v4 as uuidv4 } from "uuid";
+import Cart from "../models/Cart.js";
+import Product from "../models/Product.js";
 
 // @desc    Get cart by cartId
 // @route   GET /api/cart/:cartId
-exports.getCart = async (req, res) => {
+export const getCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ cartId: req.params.cartId }).populate(
       "items.product"
@@ -32,7 +34,7 @@ exports.getCart = async (req, res) => {
 
 // @desc    Create new cart or get existing
 // @route   POST /api/cart
-exports.createCart = async (req, res) => {
+export const createCart = async (req, res) => {
   try {
     const cartId = uuidv4();
 
@@ -58,7 +60,7 @@ exports.createCart = async (req, res) => {
 
 // @desc    Add item to cart
 // @route   POST /api/cart/:cartId/items
-exports.addToCart = async (req, res) => {
+export const addToCart = async (req, res) => {
   try {
     const { productId, quantity } = req.body;
 
@@ -137,7 +139,7 @@ exports.addToCart = async (req, res) => {
 
 // @desc    Update cart item quantity
 // @route   PUT /api/cart/:cartId/items/:itemId
-exports.updateCartItem = async (req, res) => {
+export const updateCartItem = async (req, res) => {
   try {
     const { quantity } = req.body;
 
@@ -197,7 +199,7 @@ exports.updateCartItem = async (req, res) => {
 
 // @desc    Remove item from cart
 // @route   DELETE /api/cart/:cartId/items/:itemId
-exports.removeFromCart = async (req, res) => {
+export const removeFromCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ cartId: req.params.cartId });
 
@@ -233,7 +235,7 @@ exports.removeFromCart = async (req, res) => {
 
 // @desc    Clear cart
 // @route   DELETE /api/cart/:cartId
-exports.clearCart = async (req, res) => {
+export const clearCart = async (req, res) => {
   try {
     const cart = await Cart.findOne({ cartId: req.params.cartId });
 

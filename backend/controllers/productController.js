@@ -1,6 +1,8 @@
-const Product = require("../models/Product");
+// controllers/productController.js
 
-exports.getAllProducts = async (req, res) => {
+import Product from "../models/Product.js";
+
+export const getAllProducts = async (req, res) => {
   try {
     const products = await Product.find({ isActive: true }).sort({
       createdAt: -1,
@@ -19,7 +21,7 @@ exports.getAllProducts = async (req, res) => {
   }
 };
 
-exports.getProductById = async (req, res) => {
+export const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
 
@@ -43,7 +45,7 @@ exports.getProductById = async (req, res) => {
   }
 };
 
-exports.createProduct = async (req, res) => {
+export const createProduct = async (req, res) => {
   try {
     const { name, price, stock } = req.body;
 
@@ -85,7 +87,7 @@ exports.createProduct = async (req, res) => {
   }
 };
 
-exports.updateProduct = async (req, res) => {
+export const updateProduct = async (req, res) => {
   try {
     const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
@@ -113,7 +115,7 @@ exports.updateProduct = async (req, res) => {
   }
 };
 
-exports.deleteProduct = async (req, res) => {
+export const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findByIdAndDelete(req.params.id);
 

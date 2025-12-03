@@ -1,8 +1,9 @@
 // routes/checkoutRoutes.js
-const express = require("express");
+import express from "express";
+import { processCheckout } from "../controllers/checkoutController.js";
+
 const router = express.Router();
-const { processCheckout } = require("../controllers/checkoutController");
 
 router.post("/", processCheckout);
 
-module.exports = router;
+export default router;

@@ -1,8 +1,10 @@
-const Product = require("../models/Product");
+// controllers/checkoutController.js
+
+import Product from "../models/Product.js";
 
 // @desc    Process checkout
 // @route   POST /api/checkout
-exports.processCheckout = async (req, res) => {
+export const processCheckout = async (req, res) => {
   try {
     const { items } = req.body; // items = [{ productId, quantity }]
 

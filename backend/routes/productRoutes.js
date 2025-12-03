@@ -1,13 +1,14 @@
-const express = require("express");
-const router = express.Router();
-const upload = require("../middleware/upload");
-const {
+import express from "express";
+import upload from "../middleware/upload.js";
+import {
   getAllProducts,
   getProductById,
   createProduct,
   updateProduct,
   deleteProduct,
-} = require("../controllers/productController");
+} from "../controllers/productController.js";
+
+const router = express.Router();
 
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
@@ -20,4 +21,4 @@ router.put("/:id", upload.single("image"), updateProduct);
 
 router.delete("/:id", deleteProduct);
 
-module.exports = router;
+export default router;
